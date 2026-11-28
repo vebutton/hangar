@@ -77,7 +77,7 @@ Date: 2026-11-25
 - **Objective:** Plane running under standalone Podman on the VPS. You can reach it
   privately over an SSH tunnel, and Claude Code on a Mac can read and write work items
   through the Plane MCP server.
-- **Status:** In progress. Plane running, workspace created, MCP connected; next is the smoke test (T-PLANE-08).
+- **Status:** In progress. Plane running, MCP smoke test passed (T-PLANE-08). Open: memory-cap tuning (T-PLANE-05), Tailscale move.
 - **Depends on:** Nothing; this is the first track.
 
 **Further tracks:** None yet. Add each as `### Track N — [Name] ([SLUG])` with the same
@@ -91,19 +91,21 @@ existing track** or **must stand alone**.
 > Forward-looking operating context only. Backward-looking archaeology lives in
 > `docs/session-state.md`. Task state lives in `TODO.md`.
 
-**Last:** T-PLANE-01/02/03/09 closed. The box has 4 GB swap, a `hangar` user (SSH aliases
-`hangar` for a shell, `hangar-tunnel` for the 8090 forward) and rootless Podman 4.9.3.
-Decided: Community Edition with our own Quadlets. T-PLANE-04 done. Plane CE v1.5.1 **running** on the box
-since 2026-11-26 (T-PLANE-05 open only for memory-cap tuning). Secrets live in
-`~hangar/hangar/plane.env`.
+**Last:** T-PLANE-01/02/03/04/06/07/08/09 closed. Plane CE v1.5.1 runs on the box under
+the `hangar` user (rootless Podman 4.9.3, SSH aliases `hangar` / `hangar-tunnel`). The
+`plane` MCP server (official `plane-mcp-server`, local stdio, token in the keychain)
+passed the smoke test on 2026-11-28. Secrets live in `~hangar/hangar/plane.env`.
+On 2026-11-28 the operator began installing Tailscale (on the VPS) to replace the tunnel.
 
 **Next session — pick up here:**
-1. Cold start: re-read CLAUDE.md and CLAUDE.local.md.
-2. T-PLANE-08 smoke test: `ssh -f hangar-tunnel`, then in this fresh session use the
-   `plane` MCP tools to create, update and close a work item.
-3. Finish T-PLANE-05's memory-cap tuning after some real use; then the Tailscale and
-   pilot-project questions (TODO.md §3).
-4. Refresh `.atlas/overview.md` (gitignored; created 2026-11-26) when work lands.
+1. Cold start: re-read CLAUDE.md and CLAUDE.local.md. Ask whether the Tailscale install
+   finished and what the VPS's tailnet name/IP is, and whether ACLs/tags limit it.
+2. Tailscale cut-over (confirm each VPS step): set `WEB_URL` and `CORS_ALLOWED_ORIGINS`
+   in `plane.env` to the tailnet origin, decide what the proxy binds to (it's
+   `127.0.0.1:8090` now), re-render and restart Plane, then point `PLANE_BASE_URL` for
+   `scripts/plane-mcp.sh` at it and update `docs/mcp.md` / `docs/vps.md`.
+3. Finish T-PLANE-05's memory-cap tuning; then the pilot-project question (TODO.md §3).
+4. Refresh `.atlas/overview.md` (gitignored) when work lands.
 
 **Continuity reminders:**
 - Plane's official scripts (`setup.sh`, prime-cli) assume Docker, and Plane's Quadlets

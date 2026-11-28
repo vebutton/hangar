@@ -71,3 +71,14 @@
   ic + ai-lead). One [NEEDS]: proof link after T-PLANE-08.
 - Session closed 2026-11-26. Next: T-PLANE-08 in a fresh session (MCP tools load at
   start).
+
+## 2026-11-28 — Smoke test passed; Tailscale started (T-PLANE-08)
+- T-PLANE-08 passed: project `SMOKE`; SMOKE-1 created, updated and closed through the
+  `plane` MCP tools (commit `660e0b7`). `docs/mcp.md` now notes `MCP_TIMEOUT` and the
+  `/mcp` reconnect.
+- Later session: the `plane` MCP server failed to connect at start (tunnel down). Nothing
+  was changed. Confirmed for the record that Hangar uses Plane's official
+  `plane-mcp-server` (local stdio), wrapped only by `scripts/plane-mcp.sh`.
+- The operator started installing Tailscale to replace the SSH tunnel. Cut-over steps are
+  in CLAUDE.md → Session State.
+- Session closed 2026-11-28.

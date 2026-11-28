@@ -64,11 +64,13 @@
 - **Tailscale on the VPS:** join the VPS to the operator's tailnet (this Mac plus 3
   devices) so it can reach local resources, and possibly replace the SSH tunnel. The VPS
   was kept off the tailnet to isolate the co-tenant's agents from local devices, so
-  joining needs ACLs/tags that limit what the VPS can reach. Affects how the tunnel stays
-  up (next question). Owner's call; decide before T-PLANE-06.
+  joining needs ACLs/tags that limit what the VPS can reach. 2026-11-28: the operator
+  chose to join and started installing Tailscale. Still open: the ACLs/tags, and the
+  cut-over (`WEB_URL`/`CORS_ALLOWED_ORIGINS`, proxy bind address, `PLANE_BASE_URL`).
+  Promote the cut-over into an item once the install is done.
 - **Keeping the tunnel up:** how the SSH tunnel stays available for the MCP server from
-  the Macs (manual `ssh -L`, autossh, launchd agent). Decide after T-PLANE-08; manual is
-  acceptable for the first test.
+  the Macs (manual `ssh -L`, autossh, launchd agent). Likely moot if Tailscale replaces
+  the tunnel; close it with that question.
 
 ## 4. Standing operations
 Recurring work: no IDs, no checkboxes, tracked by last-run date.
