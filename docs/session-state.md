@@ -82,3 +82,23 @@
 - The operator started installing Tailscale to replace the SSH tunnel. Cut-over steps are
   in CLAUDE.md → Session State.
 - Session closed 2026-11-28.
+
+## 2026-11-28 (cont.) — Tailscale cut-over (T-PLANE-11); restart bug (T-PLANE-10)
+- The operator joined the VPS to the tailnet and set up `tailscale serve` (HTTPS on the
+  tailnet name → `127.0.0.1:8090`, tailnet only). So the proxy bind stays as it is.
+- With the operator's OK: backed up `plane.env`, set `WEB_URL`/`APP_DOMAIN` to the tailnet
+  origin and `CORS_ALLOWED_ORIGINS` to tailnet + `http://localhost:8090` (tunnel kept as
+  fallback), re-ran `install.sh`. Gateway untouched.
+- `plane.sh restart` didn't restart anything (containers still had their 11-26 start
+  times and the old env). Restarted the 12 services by name instead → T-PLANE-10.
+- Verified over the tailnet: UI routes, `/live/health` and CORS preflight (`/auth/sign-in/`)
+  OK; REST with token 200. Operator logged in; a PNG attachment uploaded.
+- A `.txt` attachment failed: 400 at the presign step, the `ATTACHMENT_MIME_TYPES` check
+  (hardcoded in `plane/settings/common.py`; `text/plain` is listed, so the browser sent
+  some other type; not captured). `.tar.gz` worked. Noted in `docs/mcp.md`; not pursued.
+- MCP re-registered at user scope with `-e PLANE_BASE_URL=<tailnet URL>` (hostname kept
+  in `CLAUDE.local.md`). Verified with the tunnel closed: stdio `project list` returned
+  both projects.
+- Open questions closed: **Tailscale on the VPS** (resolved: joined, `tag:vps`, grants
+  allow only 22/443 to the VPS; VPS → Mac connections blocked, tested on one Mac) and
+  **Keeping the tunnel up** (moot: Tailscale replaces it).

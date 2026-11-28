@@ -12,10 +12,11 @@ replacing ad-hoc `todos.md` files.
 
 - **Runtime:** rootless Podman on Linux (no Docker), orchestrated by systemd Quadlets
   written in this repo from Plane Community Edition's compose file.
-- **Access:** private only. Every port binds to localhost on the VPS; the web UI and
-  the MCP server reach it through an SSH tunnel. No public domain, no TLS.
+- **Access:** private only. Every port binds to localhost on the VPS; `tailscale serve`
+  exposes it to the operator's tailnet only (HTTPS on the tailnet name). An SSH tunnel
+  is the fallback. No public domain.
 - **Agents:** `uvx plane-mcp-server stdio` runs locally on each Mac, pointed at the
-  tunnelled instance with an API token.
+  tailnet URL with an API token.
 
 ## Status
 

@@ -20,7 +20,8 @@ linking convention, and keeping the tunnel up permanently.
   with no podman machine.
 - **Standalone.** No dependency on the operator's separate Podman tooling project.
 - **Private only.** No public domain, no public TLS. Bind every published port to
-  localhost and use an SSH tunnel for all access (browser and MCP).
+  localhost. Access (browser and MCP) is over the operator's tailnet via
+  `tailscale serve` (since 2026-11-28, T-PLANE-11), with the SSH tunnel as fallback.
 - **Single user** (the operator) for now. One Plane project per software project.
 - **Secrets never committed.** `plane.env` with real values, API tokens and SSH keys stay
   out of the repo. Commit only a `plane.env.example`.
@@ -40,8 +41,8 @@ linking convention, and keeping the tunnel up permanently.
   file (T-PLANE-02).
 - **Ports:** the `proxy` serves `LISTEN_HTTP_PORT` (default 80) / `LISTEN_HTTPS_PORT`.
   Only HTTP is needed behind the tunnel.
-- **Key env:** `WEB_URL` and `CORS_ALLOWED_ORIGINS` must equal the browser's origin
-  through the tunnel: `http://localhost:8090`.
+- **Key env:** `WEB_URL` must equal the browser's origin (the tailnet `https://` URL);
+  `CORS_ALLOWED_ORIGINS` lists it plus the tunnel's `http://localhost:8090`.
 - **Persistent data:** volumes for Postgres (`pgdata`), Redis (`redisdata`), uploads
   and MinIO. Backup scope = Postgres + object storage.
 - **Minimum host:** 2 CPU, 4 GB RAM (8 GB recommended), x64 or ARM64.
@@ -49,7 +50,7 @@ linking convention, and keeping the tunnel up permanently.
 ### Agent integration
 - **Primary route:** the Plane MCP server (`makeplane/plane-mcp-server`, Python/FastMCP),
   run locally on each Mac via `uvx plane-mcp-server stdio`.
-  - Env: `PLANE_API_KEY`, `PLANE_WORKSPACE_SLUG`, `PLANE_BASE_URL` (the tunnel URL).
+  - Env: `PLANE_API_KEY`, `PLANE_WORKSPACE_SLUG`, `PLANE_BASE_URL` (the tailnet URL).
   - On Community Edition only stdio + token works. The hosted server and OAuth HTTP
     transport can't reach a private instance.
   - Needs Python 3.11+ (sources disagree: 3.10+ / 3.11+; 3.11 is safe) and `uv`.
@@ -57,8 +58,8 @@ linking convention, and keeping the tunnel up permanently.
     `state`, `label`, `cycle`, `module`, `workitem_comment`, etc.
 - **Secondary:** REST API (`x-api-key: <token>`, `/api/v1/...`); webhooks unverified.
   Only if a need appears.
-- **Dependency:** the MCP server only works while the SSH tunnel is up (see TODO.md →
-  Open questions).
+- **Dependency:** the MCP server only works while the Mac is on the tailnet (or the SSH
+  tunnel fallback is up).
 
 ### Done when (Track 1)
 1. Plane runs under Podman on the VPS and survives a reboot.

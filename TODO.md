@@ -43,6 +43,8 @@
 - [x] T-PLANE-07 Create an API token and configure the Plane MCP server (stdio) in Claude Code on a Mac (resolved 2026-11-26: token in the macOS keychain, `scripts/plane-mcp.sh`, user-scope `claude mcp add`, connected with 33 tools; `docs/mcp.md`)
 - [x] T-PLANE-08 Smoke test: Claude Code creates, updates and closes a work item via MCP (resolved 2026-11-28: project `SMOKE` created; SMOKE-1 created, updated (name, priority, In Progress) and closed (Done), then read back by identifier)
 - [x] T-PLANE-09 Prepare the box: OS updates + reboot (gateway confirmed back), 4 GB swapfile, `hangar` user with lingering and a passphrase-protected key, Podman installed (resolved 2026-11-26: all done; `hangar` uid 1001, rootless Podman 4.9.3 on netavark/overlay/cgroup v2, Quadlet generator present)
+- [ ] T-PLANE-10 Fix `plane.sh restart` so it actually restarts the Plane services
+- [x] T-PLANE-11 Cut Plane access over from the SSH tunnel to Tailscale (resolved 2026-11-28: `tailscale serve` → `127.0.0.1:8090`; `WEB_URL`/`APP_DOMAIN` = tailnet origin, CORS = tailnet + tunnel; MCP `PLANE_BASE_URL` = tailnet URL, verified with the tunnel closed; tunnel kept as fallback)
 
 ## 2. Item detail
 
@@ -54,6 +56,11 @@
   `docs/deploy.md`, raise any service near its cap or restarting from OOM, keep the
   steady total ≤4 GB, and update the caps table. Cold-start usage: ~0.8 GB in total;
   live and beat-worker are the highest at ~39% of their caps.
+- **T-PLANE-10:** `plane.sh restart` runs `stop plane.target; start plane.target`. On
+  2026-11-28 the target stopped/started but no service restarted, although the generated
+  units carry `PartOf=plane.target` and need no daemon-reload. Diagnose (likely the
+  stop/start-in-one-call or how the target pulls the units in), fix, and verify by
+  container start times. Workaround in `docs/deploy.md`. Low priority.
 
 ## 3. Open questions
 - **Pilot project:** which existing repo with real ongoing feature work pilots Plane?
@@ -61,16 +68,6 @@
   pilot track then.
 - **Repo-to-project link:** how each repo points at its Plane project (a line in its
   CLAUDE.md vs a small config file with the project ID). Decide during the pilot.
-- **Tailscale on the VPS:** join the VPS to the operator's tailnet (this Mac plus 3
-  devices) so it can reach local resources, and possibly replace the SSH tunnel. The VPS
-  was kept off the tailnet to isolate the co-tenant's agents from local devices, so
-  joining needs ACLs/tags that limit what the VPS can reach. 2026-11-28: the operator
-  chose to join and started installing Tailscale. Still open: the ACLs/tags, and the
-  cut-over (`WEB_URL`/`CORS_ALLOWED_ORIGINS`, proxy bind address, `PLANE_BASE_URL`).
-  Promote the cut-over into an item once the install is done.
-- **Keeping the tunnel up:** how the SSH tunnel stays available for the MCP server from
-  the Macs (manual `ssh -L`, autossh, launchd agent). Likely moot if Tailscale replaces
-  the tunnel; close it with that question.
 
 ## 4. Standing operations
 Recurring work: no IDs, no checkboxes, tracked by last-run date.

@@ -25,7 +25,8 @@ the proxy and apps reach each other by those DNS names on the `plane-nw` network
 scripts/deploy.sh                                # Mac: copy + install (no start)
 ssh hangar '~/hangar/deploy/scripts/plane.sh pull'   # pre-pull images (~13)
 ssh hangar '~/hangar/deploy/scripts/plane.sh start'
-ssh -f hangar-tunnel                             # then http://localhost:8090
+# then https://<vps>.<tailnet>.ts.net (tailscale serve → 127.0.0.1:8090)
+# fallback: ssh -f hangar-tunnel → http://localhost:8090
 ```
 
 `install.sh` is idempotent. On first run it creates `plane.env` and fills every
@@ -34,6 +35,16 @@ the env files, replace the Quadlets, and remove stale `plane*` Quadlets. It fail
 `plane.env` is missing a key that's in the example.
 
 Day to day: `plane.sh status | logs <svc> | restart | stop`.
+
+**Known bug (T-PLANE-10):** `plane.sh restart` stops and starts `plane.target`, but the
+services don't follow it (observed 2026-11-28 despite `PartOf=plane.target`), so
+containers keep their old env. Until it's fixed, restart the services by name:
+`systemctl --user restart $(systemctl --user list-units 'plane-*.service' --no-legend --plain | awk '{print $1}' | grep -vE 'volume|network|migrator')`.
+Check with `podman inspect api --format '{{.State.StartedAt}}'`.
+
+**Changing the access origin** (`WEB_URL`, `CORS_ALLOWED_ORIGINS`, `APP_DOMAIN` in
+`plane.env`): back up `plane.env`, edit it, re-run `install.sh` to re-render, then
+restart the services as above.
 
 ## Why the env is split
 Compose renames variables per service (`RABBITMQ_USER` → `RABBITMQ_DEFAULT_USER`,

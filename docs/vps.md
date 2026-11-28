@@ -34,11 +34,16 @@ daily backup timer at 03:00 UTC. It's another project's production workload:
 
 ## Network
 - ufw: default deny incoming; only 22/tcp open. Provider-level firewall: unknown.
-- No reverse proxy, nothing on 80/443, no Tailscale on the box today.
+- No reverse proxy; nothing public on 80/443.
+- **Tailscale** (joined 2026-11-28): node tagged `tag:vps`. Tailnet grants allow only
+  22 and 443 *to* the VPS; connections *from* the VPS to the operator's devices are
+  blocked (tested from the VPS to a Mac 2026-11-28). This keeps the co-tenant's agents
+  away from local devices. `tailscale serve` maps `https://<vps>.<tailnet>.ts.net` →
+  `http://127.0.0.1:8090` (tailnet only; Tailscale provides the TLS cert).
 - Ports in use: 22 (sshd, public), 18789 (gateway, loopback), 53 (resolved,
   loopback). Also avoid 18780–18799 and 11434.
-- Hangar: Plane's proxy on `127.0.0.1:8090` (free), reached by `ssh -L 8090:127.0.0.1:8090`.
-  No ufw change needed.
+- Hangar: Plane's proxy on `127.0.0.1:8090`, reached through `tailscale serve`, or the
+  fallback `ssh -L 8090:127.0.0.1:8090`. No ufw change needed.
 
 ## Containers
 - Podman 4.9.3 from Ubuntu's packages, with netavark, aardvark-dns and passt.

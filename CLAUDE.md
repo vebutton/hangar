@@ -31,15 +31,16 @@ single-user, and self-hosted to avoid licence costs.
   a documented MCP client setup that coding agents use from the operator's Macs.
 
 ## Interface
-- Plane web UI, reached privately through an SSH tunnel (no public domain, no TLS).
+- Plane web UI, reached privately over the operator's tailnet (`tailscale serve`, HTTPS on
+  the tailnet name; SSH tunnel as fallback). No public domain.
 - Plane MCP server (`scripts/plane-mcp.sh` → `uvx plane-mcp-server@0.3.7 stdio`, user-scope
-  in Claude Code on each Mac), pointed at the tunnelled instance. Setup: [docs/mcp.md](docs/mcp.md).
+  in Claude Code on each Mac), pointed at the tailnet URL. Setup: [docs/mcp.md](docs/mcp.md).
 - Plane REST API (`x-api-key` header) and webhooks, if needed later.
 
 ## Key Integrations
 - Plane Community Edition (self-hosted), Plane MCP server, Plane REST API
 - Podman on Linux (rootless where Plane allows; natively, with no podman machine VM)
-- SSH (tunnel for UI and MCP access)
+- Tailscale (UI and MCP access); SSH (admin, tunnel fallback)
 - Offsite S3-compatible storage for backups (later; provider in `CLAUDE.local.md`)
 
 ## Tech / Tooling
@@ -75,9 +76,10 @@ Date: 2026-11-25
 
 ### Track 1 — Plane deployment (PLANE)
 - **Objective:** Plane running under standalone Podman on the VPS. You can reach it
-  privately over an SSH tunnel, and Claude Code on a Mac can read and write work items
+  privately over Tailscale (SSH tunnel as fallback), and Claude Code on a Mac can read and write work items
   through the Plane MCP server.
-- **Status:** In progress. Plane running, MCP smoke test passed (T-PLANE-08). Open: memory-cap tuning (T-PLANE-05), Tailscale move.
+- **Status:** In progress. Plane running, MCP smoke test passed (T-PLANE-08), access on
+  Tailscale (T-PLANE-11). Open: memory-cap tuning (T-PLANE-05), `plane.sh restart` bug (T-PLANE-10).
 - **Depends on:** Nothing; this is the first track.
 
 **Further tracks:** None yet. Add each as `### Track N — [Name] ([SLUG])` with the same
@@ -91,27 +93,26 @@ existing track** or **must stand alone**.
 > Forward-looking operating context only. Backward-looking archaeology lives in
 > `docs/session-state.md`. Task state lives in `TODO.md`.
 
-**Last:** T-PLANE-01/02/03/04/06/07/08/09 closed. Plane CE v1.5.1 runs on the box under
-the `hangar` user (rootless Podman 4.9.3, SSH aliases `hangar` / `hangar-tunnel`). The
-`plane` MCP server (official `plane-mcp-server`, local stdio, token in the keychain)
-passed the smoke test on 2026-11-28. Secrets live in `~hangar/hangar/plane.env`.
-On 2026-11-28 the operator began installing Tailscale (on the VPS) to replace the tunnel.
+**Last:** T-PLANE-01–04, 06–09 and 11 closed. Plane CE v1.5.1 runs on the box under the
+`hangar` user (rootless Podman 4.9.3). Since 2026-11-28, access is over Tailscale:
+`tailscale serve` → `127.0.0.1:8090`, and the `plane` MCP server (user scope) uses the tailnet URL
+(specifics in `CLAUDE.local.md`). The VPS is `tag:vps`, and it can't reach the
+operator's devices. Secrets live in `~hangar/hangar/plane.env`.
 
 **Next session — pick up here:**
-1. Cold start: re-read CLAUDE.md and CLAUDE.local.md. Ask whether the Tailscale install
-   finished and what the VPS's tailnet name/IP is, and whether ACLs/tags limit it.
-2. Tailscale cut-over (confirm each VPS step): set `WEB_URL` and `CORS_ALLOWED_ORIGINS`
-   in `plane.env` to the tailnet origin, decide what the proxy binds to (it's
-   `127.0.0.1:8090` now), re-render and restart Plane, then point `PLANE_BASE_URL` for
-   `scripts/plane-mcp.sh` at it and update `docs/mcp.md` / `docs/vps.md`.
-3. Finish T-PLANE-05's memory-cap tuning; then the pilot-project question (TODO.md §3).
-4. Refresh `.atlas/overview.md` (gitignored) when work lands.
+1. Cold start: re-read CLAUDE.md and CLAUDE.local.md.
+2. Finish T-PLANE-05's memory-cap tuning (the stack has now been used).
+3. The pilot-project question (TODO.md §3), then promote a pilot track.
+4. T-PLANE-10 (`plane.sh restart`), low priority. Until it's fixed, use the
+   service-by-name restart in `docs/deploy.md`.
+5. Refresh `.atlas/overview.md` (gitignored) when work lands.
 
 **Continuity reminders:**
 - Plane's official scripts (`setup.sh`, prime-cli) assume Docker, and Plane's Quadlets
   method is Commercial Edition. Translate the CE compose file; don't run either.
-- `WEB_URL` and `CORS_ALLOWED_ORIGINS` in `plane.env` must match the exact origin the
-  browser uses through the tunnel (`http://localhost:8090`), or the UI breaks.
+- `WEB_URL` in `plane.env` must match the browser's exact origin (the tailnet `https://`
+  URL), and `CORS_ALLOWED_ORIGINS` must list it, or the UI breaks.
+- `plane.sh restart` doesn't restart the services (T-PLANE-10). Check with container start times.
 - On Community Edition, the hosted MCP server and OAuth can't reach a private instance.
   Use local stdio with an API token.
 
