@@ -86,6 +86,10 @@ Ideas that came up but aren't committed work. No ID until promoted into a track.
 - Webhooks from Plane to other services.
 - VPS hardening for the box owner (outside Hangar's scope): root key login is enabled,
   the co-tenant user has NOPASSWD sudo, and its Mac key has no passphrase.
+- Close public SSH (suggested 2026-11-28; deferred). SSH over the tailnet already works.
+  Order: repoint every client (Mac SSH aliases, other devices, the co-tenant's tooling) to
+  the tailnet name; then block public 22 in the provider's cloud firewall (recoverable
+  from the provider console), not ufw; check that Tailscale key expiry is off for the VPS node.
 - Compare against GitHub Issues/Projects after the pilot.
 
 ## 6. Archive
