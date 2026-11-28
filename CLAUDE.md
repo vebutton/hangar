@@ -107,6 +107,9 @@ operator's devices. Secrets live in `~hangar/hangar/plane.env`.
    service-by-name restart in `docs/deploy.md`.
 5. Refresh `.atlas/overview.md` (gitignored) when work lands.
 
+Deferred by the operator: closing public SSH (plan in TODO.md → Unscheduled). Don't start
+it unless asked.
+
 **Continuity reminders:**
 - Plane's official scripts (`setup.sh`, prime-cli) assume Docker, and Plane's Quadlets
   method is Commercial Edition. Translate the CE compose file; don't run either.

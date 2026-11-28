@@ -102,3 +102,8 @@
 - Open questions closed: **Tailscale on the VPS** (resolved: joined, `tag:vps`, grants
   allow only 22/443 to the VPS; VPS → Mac connections blocked, tested on one Mac) and
   **Keeping the tunnel up** (moot: Tailscale replaces it).
+- The operator's other Mac suggested closing public SSH. Checked: SSH as `hangar` over the
+  tailnet name works; sshd listens on all interfaces; three Mac SSH aliases still use the
+  public IP. The tailnet grant for 22 doesn't affect public 22 (ufw / provider firewall do).
+  Operator deferred it; plan recorded in TODO.md → Unscheduled.
+- Session closed 2026-11-28 (after the cut-over). Commits `b468bab`, `42479e0`, pushed.
