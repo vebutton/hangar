@@ -107,3 +107,21 @@
   public IP. The tailnet grant for 22 doesn't affect public 22 (ufw / provider firewall do).
   Operator deferred it; plan recorded in TODO.md → Unscheduled.
 - Session closed 2026-11-28 (after the cut-over). Commits `b468bab`, `42479e0`, pushed.
+
+## 2026-12-12 — 429 after idle (T-PLANE-12)
+- Two symptoms reported. (1) `DNS_PROBE_FINISHED_NXDOMAIN` for the tailnet name: Tailscale
+  on the Mac was stopped (not set to launch at login, no VPN On Demand), so MagicDNS
+  didn't resolve. Mac-side setting; left to the operator.
+- (2) HTTP 429 on the workspace page after idle; the operator found that visiting
+  `/god-mode/` "fixed" it. Cause: the `web` image (plane-frontend v1.5.1) runs its own Caddy
+  with a per-client-IP `rate_limit` of 300 req/min. A cold SPA load fetches hundreds of
+  `/assets` chunks and trips it. `/god-mode/` is served by `admin` (no limit), and by the
+  time the operator went back, the 60 s window had reset. The outer `proxy` has no limit.
+- Ruled out: mounting a full copy of the Caddyfile (drift on every upgrade, per the
+  operator's concern). Chose an `Exec=` that strips only the `rate_limit` block from the
+  image's own file with awk (brace counting), runs `caddy validate`, and falls back to the
+  stock file. Considered and dropped: immutable `Cache-Control` on `/assets`.
+- Deployed with the operator's OK: `scripts/deploy.sh`, restarted `plane-web.service`
+  only. Verified: caddy runs `/tmp/Caddyfile`, 400-request burst all 200. Upgrade check
+  added to `docs/deploy.md`. Commit `c13373d`.
+- Session closed 2026-12-12.

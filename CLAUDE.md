@@ -79,7 +79,7 @@ Date: 2026-11-25
   privately over Tailscale (SSH tunnel as fallback), and Claude Code on a Mac can read and write work items
   through the Plane MCP server.
 - **Status:** In progress. Plane running, MCP smoke test passed (T-PLANE-08), access on
-  Tailscale (T-PLANE-11). Open: memory-cap tuning (T-PLANE-05), `plane.sh restart` bug (T-PLANE-10).
+  Tailscale (T-PLANE-11), 429 rate limit removed (T-PLANE-12). Open: memory-cap tuning (T-PLANE-05), `plane.sh restart` bug (T-PLANE-10).
 - **Depends on:** Nothing; this is the first track.
 
 **Further tracks:** None yet. Add each as `### Track N — [Name] ([SLUG])` with the same
@@ -93,11 +93,13 @@ existing track** or **must stand alone**.
 > Forward-looking operating context only. Backward-looking archaeology lives in
 > `docs/session-state.md`. Task state lives in `TODO.md`.
 
-**Last:** T-PLANE-01–04, 06–09 and 11 closed. Plane CE v1.5.1 runs on the box under the
+**Last:** T-PLANE-01–04, 06–09, 11 and 12 closed. Plane CE v1.5.1 runs on the box under the
 `hangar` user (rootless Podman 4.9.3). Since 2026-11-28, access is over Tailscale:
 `tailscale serve` → `127.0.0.1:8090`, and the `plane` MCP server (user scope) uses the tailnet URL
 (specifics in `CLAUDE.local.md`). The VPS is `tag:vps`, and it can't reach the
-operator's devices. Secrets live in `~hangar/hangar/plane.env`.
+operator's devices. Secrets live in `~hangar/hangar/plane.env`. On 2026-12-12 the `web`
+container's built-in 300 req/min limit, which caused HTTP 429s after idle, was stripped at
+start (T-PLANE-12).
 
 **Next session — pick up here:**
 1. Cold start: re-read CLAUDE.md and CLAUDE.local.md.
@@ -116,6 +118,9 @@ it unless asked.
 - `WEB_URL` in `plane.env` must match the browser's exact origin (the tailnet `https://`
   URL), and `CORS_ALLOWED_ORIGINS` must list it, or the UI breaks.
 - `plane.sh restart` doesn't restart the services (T-PLANE-10). Check with container start times.
+- After a Plane upgrade, check the `web` rate-limit patch still applies (step 4 of
+  Upgrading in `docs/deploy.md`).
+- NXDOMAIN for the tailnet name means Tailscale is stopped on that Mac, not a Plane fault.
 - On Community Edition, the hosted MCP server and OAuth can't reach a private instance.
   Use local stdio with an API token.
 
