@@ -10,6 +10,11 @@ ContainerName=web
 Image=docker.io/makeplane/plane-frontend:v1.5.1
 Network=plane.network
 PodmanArgs=--memory=64m
+# Deviation: strip the image's per-IP `rate_limit` (300 req/min) from Plane's own
+# Caddyfile at start. A cold SPA load fetches hundreds of /assets chunks and trips it
+# (HTTP 429). Plane's file is otherwise used as is, so upgrades need no syncing. If the
+# patched file fails `caddy validate`, it falls back to the stock file and logs a line.
+Exec=/bin/sh -c "awk '/^[[:space:]]*rate_limit[[:space:]]*[{]/{s=1} s{d+=gsub(/[{]/,x);d-=gsub(/[}]/,x);if(d==0)s=0;next} 1' /etc/caddy/Caddyfile > /tmp/Caddyfile && caddy validate --config /tmp/Caddyfile --adapter caddyfile >/dev/null 2>&1 && exec caddy run --config /tmp/Caddyfile --adapter caddyfile; echo 'hangar: rate_limit patch failed; using the stock Caddyfile' >&2; exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile"
 
 [Service]
 Restart=always

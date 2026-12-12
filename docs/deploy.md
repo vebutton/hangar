@@ -73,6 +73,11 @@ These are first guesses. Tune them from `plane.sh status` after the first run.
 - `migrator` is `Type=oneshot` + `RemainAfterExit`; app services start after it, and
   they wait for migrations themselves anyway.
 - Images are fully qualified (`docker.io/...`) and pinned to the release tag.
+- `web` strips the image's per-IP `rate_limit` block (300 req/min) from Plane's own
+  Caddyfile at start (`Exec=` in `plane-web.container`). A cold load of the SPA fetches
+  hundreds of `/assets` chunks and tripped it (HTTP 429 on return after idle). The rest
+  of Plane's Caddyfile runs unchanged. If the patched file fails `caddy validate`, it falls
+  back to the stock file and logs `hangar: rate_limit patch failed`.
 
 ## Upgrading
 1. Download the new release's `docker-compose.yml` + `variables.env`
@@ -82,3 +87,6 @@ These are first guesses. Tune them from `plane.sh status` after the first run.
    `deploy/quadlets/`; mirror new env vars in the templates and the example.
 3. Back up first (once backups exist), then `scripts/deploy.sh`, `plane.sh pull`,
    `plane.sh restart`.
+4. Check the `web` patch still applies: `podman logs web | grep hangar:` should print
+   nothing, and `podman exec web ps` should show `--config /tmp/Caddyfile`. If the new
+   image's `CMD` is no longer `caddy run --config /etc/caddy/Caddyfile`, revisit the `Exec=`.

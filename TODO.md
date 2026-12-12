@@ -45,6 +45,7 @@
 - [x] T-PLANE-09 Prepare the box: OS updates + reboot (gateway confirmed back), 4 GB swapfile, `hangar` user with lingering and a passphrase-protected key, Podman installed (resolved 2026-11-26: all done; `hangar` uid 1001, rootless Podman 4.9.3 on netavark/overlay/cgroup v2, Quadlet generator present)
 - [ ] T-PLANE-10 Fix `plane.sh restart` so it actually restarts the Plane services
 - [x] T-PLANE-11 Cut Plane access over from the SSH tunnel to Tailscale (resolved 2026-11-28: `tailscale serve` → `127.0.0.1:8090`; `WEB_URL`/`APP_DOMAIN` = tailnet origin, CORS = tailnet + tunnel; MCP `PLANE_BASE_URL` = tailnet URL, verified with the tunnel closed; tunnel kept as fallback)
+- [x] T-PLANE-12 Remove the web container's 429 rate limit (resolved 2026-12-12: `Exec=` in `plane-web.container` strips the image's per-IP `rate_limit` (300 req/min) from Plane's Caddyfile at start, with a fallback to the stock file; 400-request burst all 200; upgrade check in `docs/deploy.md`)
 
 ## 2. Item detail
 
